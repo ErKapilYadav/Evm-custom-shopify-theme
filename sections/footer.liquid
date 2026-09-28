@@ -1,0 +1,304 @@
+{%- liquid
+  assign section_id = 'evm-footer-' | append: section.id
+  assign form_id = section_id | append: '-form'
+-%}
+
+<style>
+  body {
+    overflow-x: hidden;
+  }
+
+  #{{ section_id }} {
+    background: {{ section.settings.bg_color }};
+    padding: 60px 40px 50px;
+    width: 100vw;
+    margin-left: calc(50% - 50vw);
+    margin-right: calc(50% - 50vw);
+  }
+
+  #{{ section_id }} .evm-footer__grid {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 40px;
+    max-width: 1440px;
+    margin: 0 auto;
+  }
+
+  #{{ section_id }} .evm-footer__col {
+    flex: 1 1 220px;
+    min-width: 200px;
+  }
+
+  #{{ section_id }} .evm-footer__col-heading {
+    font-family: var(--font-mono);
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: {{ section.settings.heading_color }};
+    margin: 0 0 20px;
+  }
+
+  #{{ section_id }} .evm-footer__text {
+    font-family: var(--font-body);
+    font-size: 14px;
+    line-height: 1.6;
+    color: {{ section.settings.text_color }};
+    margin: 0 0 20px;
+  }
+
+  #{{ section_id }} .evm-footer__links {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  #{{ section_id }} .evm-footer__links a {
+    font-family: var(--font-body);
+    font-size: 14px;
+    color: {{ section.settings.link_color }};
+    text-decoration: none;
+  }
+  #{{ section_id }} .evm-footer__links a:hover { opacity: 0.7; }
+
+  #{{ section_id }} .evm-footer__socials {
+    display: flex;
+    gap: 10px;
+  }
+
+  #{{ section_id }} .evm-footer__social-icon {
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    border: 1px solid {{ section.settings.text_color }};
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  #{{ section_id }} .evm-footer__social-icon svg {
+    width: 15px;
+    height: 15px;
+    stroke: {{ section.settings.text_color }};
+  }
+
+  #{{ section_id }} .evm-footer__newsletter-text {
+    font-family: var(--font-body);
+    font-size: 14px;
+    line-height: 1.6;
+    color: {{ section.settings.text_color }};
+    margin: 0 0 20px;
+  }
+
+  #{{ section_id }} .evm-footer__field {
+    margin-bottom: 18px;
+  }
+
+  #{{ section_id }} .evm-footer__field label {
+    font-family: var(--font-body);
+    font-size: 13px;
+    color: {{ section.settings.text_color }};
+    display: block;
+    margin-bottom: 6px;
+  }
+
+  #{{ section_id }} .evm-footer__field input {
+    width: 100%;
+    background: transparent;
+    border: none;
+    border-bottom: 1px solid {{ section.settings.text_color }};
+    padding: 6px 0;
+    font-family: var(--font-body);
+    font-size: 14px;
+    color: {{ section.settings.heading_color }};
+  }
+  #{{ section_id }} .evm-footer__field input:focus {
+    outline: none;
+    border-bottom-width: 2px;
+  }
+
+  #{{ section_id }} .evm-footer__submit {
+    margin-top: 8px;
+    font-family: var(--font-mono);
+    font-size: 13px;
+    letter-spacing: 0.03em;
+    background: {{ section.settings.heading_color }};
+    color: {{ section.settings.bg_color }};
+    border: none;
+    padding: 12px 24px;
+    border-radius: 4px;
+    cursor: pointer;
+  }
+  #{{ section_id }} .evm-footer__submit:hover { opacity: 0.85; }
+
+  @media screen and (max-width: 749px) {
+    #{{ section_id }} { padding: 40px 20px; }
+    #{{ section_id }} .evm-footer__col { flex: 1 1 100%; }
+  }
+</style>
+
+<div id="{{ section_id }}">
+  <div class="evm-footer__grid">
+    {%- for block in section.blocks -%}
+
+      {%- case block.type -%}
+
+        {%- when 'about' -%}
+          <div class="evm-footer__col" {{ block.shopify_attributes }}>
+            {%- if block.settings.heading != blank -%}
+              <p class="evm-footer__col-heading">{{ block.settings.heading }}</p>
+            {%- endif -%}
+            {%- if block.settings.text != blank -%}
+              <div class="evm-footer__text">{{ block.settings.text }}</div>
+            {%- endif -%}
+            <div class="evm-footer__socials">
+              {%- if block.settings.instagram_url != blank -%}
+                <a href="{{ block.settings.instagram_url }}" class="evm-footer__social-icon" aria-label="Instagram" target="_blank" rel="noopener">
+                  <svg viewBox="0 0 24 24" fill="none" stroke-width="1.6"><rect x="3" y="3" width="18" height="18" rx="5"></rect><circle cx="12" cy="12" r="4"></circle><circle cx="17.5" cy="6.5" r="1"></circle></svg>
+                </a>
+              {%- endif -%}
+              {%- if block.settings.tiktok_url != blank -%}
+                <a href="{{ block.settings.tiktok_url }}" class="evm-footer__social-icon" aria-label="TikTok" target="_blank" rel="noopener">
+                  <svg viewBox="0 0 24 24" fill="none" stroke-width="1.6"><path d="M14 3v10.5a3.5 3.5 0 1 1-3-3.46"></path><path d="M14 3c.5 2.5 2 4 5 4.2"></path></svg>
+                </a>
+              {%- endif -%}
+            </div>
+          </div>
+
+        {%- when 'menu' -%}
+          <div class="evm-footer__col" {{ block.shopify_attributes }}>
+            {%- if block.settings.heading != blank -%}
+              <p class="evm-footer__col-heading">{{ block.settings.heading }}</p>
+            {%- endif -%}
+            <ul class="evm-footer__links">
+              {%- for link in block.settings.menu.links -%}
+                <li><a href="{{ link.url }}">{{ link.title }}</a></li>
+              {%- endfor -%}
+            </ul>
+          </div>
+
+        {%- when 'newsletter' -%}
+          <div class="evm-footer__col" {{ block.shopify_attributes }}>
+            {%- if block.settings.heading != blank -%}
+              <p class="evm-footer__col-heading">{{ block.settings.heading }}</p>
+            {%- endif -%}
+            {%- if block.settings.text != blank -%}
+              <div class="evm-footer__newsletter-text">{{ block.settings.text }}</div>
+            {%- endif -%}
+
+            {%- form 'customer', id: form_id -%}
+              <input type="hidden" name="contact[tags]" value="newsletter">
+
+              <div class="evm-footer__field">
+                <label for="{{ section_id }}-name">Name</label>
+                <input type="text" id="{{ section_id }}-name" name="contact[first_name]">
+              </div>
+
+              <div class="evm-footer__field">
+                <label for="{{ section_id }}-email">Email</label>
+                <input type="email" id="{{ section_id }}-email" name="contact[email]" required>
+              </div>
+
+              {%- if form.posted_successfully? -%}
+                <p class="evm-footer__text">Thanks for subscribing!</p>
+              {%- endif -%}
+
+              <button type="submit" class="evm-footer__submit">
+                {{ block.settings.button_label | default: 'Subscribe' }}
+              </button>
+            {%- endform -%}
+          </div>
+
+      {%- endcase -%}
+
+    {%- endfor -%}
+  </div>
+</div>
+
+{% schema %}
+{
+  "name": "EVM Footer",
+  "enabled_on": {
+  "groups": ["footer"]
+},
+  "tag": "footer",
+  "class": "section-evm-footer",
+  "limit": 1,
+  "settings": [
+    {
+      "type": "header",
+      "content": "Colors"
+    },
+    {
+      "type": "color",
+      "id": "bg_color",
+      "label": "Background",
+      "default": "#EDE9E3"
+    },
+    {
+      "type": "color",
+      "id": "heading_color",
+      "label": "Column headings",
+      "default": "#111111"
+    },
+    {
+      "type": "color",
+      "id": "text_color",
+      "label": "Body text",
+      "default": "#444444"
+    },
+    {
+      "type": "color",
+      "id": "link_color",
+      "label": "Links",
+      "default": "#333333"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "about",
+      "name": "About column",
+      "limit": 1,
+      "settings": [
+        { "type": "text", "id": "heading", "label": "Heading", "default": "About The Brand" },
+        { "type": "richtext", "id": "text", "label": "Text" },
+        { "type": "url", "id": "instagram_url", "label": "Instagram URL" },
+        { "type": "url", "id": "tiktok_url", "label": "TikTok URL" }
+      ]
+    },
+    {
+      "type": "menu",
+      "name": "Menu column",
+      "limit": 2,
+      "settings": [
+        { "type": "text", "id": "heading", "label": "Heading", "default": "Customer Care" },
+        { "type": "link_list", "id": "menu", "label": "Menu" }
+      ]
+    },
+    {
+      "type": "newsletter",
+      "name": "Newsletter column",
+      "limit": 1,
+      "settings": [
+        { "type": "text", "id": "heading", "label": "Heading", "default": "Stay In Touch" },
+        { "type": "richtext", "id": "text", "label": "Text", "default": "<p>Subscribe to get special offers, free giveaways, and once-in-a-lifetime deals.</p>" },
+        { "type": "text", "id": "button_label", "label": "Button label", "default": "Subscribe" }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "EVM Footer",
+      "blocks": [
+        { "type": "about", "settings": { "heading": "About The Brand" } },
+        { "type": "menu", "settings": { "heading": "Customer Care" } },
+        { "type": "menu", "settings": { "heading": "Resources" } },
+        { "type": "newsletter", "settings": { "heading": "Stay In Touch" } }
+      ]
+    }
+  ]
+}
+{% endschema %}

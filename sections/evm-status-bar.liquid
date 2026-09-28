@@ -1,0 +1,70 @@
+{%- liquid
+  assign section_id = 'evm-stats-' | append: section.id
+-%}
+
+<style>
+  #{{ section_id }} { padding: 50px 40px; background: {{ section.settings.bg_color }}; }
+  #{{ section_id }} .evm-stats__row {
+    display: flex; flex-wrap: wrap; justify-content: center;
+    max-width: 1100px; margin: 0 auto;
+  }
+  #{{ section_id }} .evm-stats__item {
+    flex: 1 1 160px; text-align: center; padding: 16px;
+    border-right: 1px solid {{ section.settings.divider_color }};
+  }
+  #{{ section_id }} .evm-stats__item:last-child { border-right: none; }
+  #{{ section_id }} .evm-stats__number {
+    font-family: var(--font-heading); font-size: clamp(28px, 4vw, 44px); font-weight: 700;
+    color: {{ section.settings.number_color }}; margin: 0 0 6px;
+  }
+  #{{ section_id }} .evm-stats__label {
+    font-family: var(--font-mono); font-size: 12px; letter-spacing: 0.06em; text-transform: uppercase;
+    color: {{ section.settings.label_color }};
+  }
+  @media screen and (max-width: 749px) {
+    #{{ section_id }} .evm-stats__item { flex: 1 1 45%; border-right: none; border-bottom: 1px solid {{ section.settings.divider_color }}; }
+  }
+</style>
+
+<div id="{{ section_id }}">
+  <div class="evm-stats__row">
+    {%- for block in section.blocks -%}
+      {%- if block.type == 'stat' -%}
+        <div class="evm-stats__item" {{ block.shopify_attributes }}>
+          <p class="evm-stats__number">{{ block.settings.number }}</p>
+          <p class="evm-stats__label">{{ block.settings.label }}</p>
+        </div>
+      {%- endif -%}
+    {%- endfor -%}
+  </div>
+</div>
+
+{% schema %}
+{
+  "name": "EVM Stats Bar",
+  "tag": "section",
+  "class": "section-evm-stats",
+  "settings": [
+    { "type": "color", "id": "bg_color", "label": "Background", "default": "#F4F3F1" },
+    { "type": "color", "id": "number_color", "label": "Number color", "default": "#111111" },
+    { "type": "color", "id": "label_color", "label": "Label color", "default": "#666666" },
+    { "type": "color", "id": "divider_color", "label": "Divider color", "default": "#DDDDDD" }
+  ],
+  "blocks": [
+    {
+      "type": "stat", "name": "Stat",
+      "settings": [
+        { "type": "text", "id": "number", "label": "Number", "default": "10K+" },
+        { "type": "text", "id": "label", "label": "Label", "default": "Happy Customers" }
+      ]
+    }
+  ],
+  "presets": [
+    { "name": "EVM Stats Bar", "blocks": [
+      { "type": "stat", "settings": { "number": "10K+", "label": "Happy Customers" } },
+      { "type": "stat", "settings": { "number": "50+", "label": "Countries Shipped" } },
+      { "type": "stat", "settings": { "number": "4.9", "label": "Average Rating" } }
+    ]}
+  ]
+}
+{% endschema %}

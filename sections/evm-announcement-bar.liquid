@@ -1,0 +1,54 @@
+{% comment %} sections/evm-announcement-bar.liquid {% endcomment %}
+
+<div class="evm-announcement-bar">
+  <p class="evm-announcement-bar__text">
+    {{ section.settings.text }}
+  </p>
+</div>
+
+<style>
+  .evm-announcement-bar {
+    background-color: {{ section.settings.bg_color }};
+    text-align: center;
+    padding: 10px 16px;
+  }
+
+  .evm-announcement-bar__text {
+    font-family: var(--font-mono);
+    font-size: 13px;
+    letter-spacing: 0.02em;
+    color: {{ section.settings.text_color }};
+    margin: 0;
+  }
+</style>
+
+{% schema %}
+{
+  "name": "EVM Announcement Bar",
+  "settings": [
+    {
+      "type": "text",
+      "id": "text",
+      "label": "Announcement text",
+      "default": "Free shipping on orders over $150"
+    },
+    {
+      "type": "color",
+      "id": "bg_color",
+      "label": "Background color",
+      "default": "#FFFFFF"
+    },
+    {
+      "type": "color",
+      "id": "text_color",
+      "label": "Text color",
+      "default": "#111111"
+    }
+  ],
+  "presets": [
+    {
+      "name": "EVM Announcement Bar"
+    }
+  ]
+}
+{% endschema %}

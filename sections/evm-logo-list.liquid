@@ -1,0 +1,55 @@
+{%- liquid
+  assign section_id = 'evm-logos-' | append: section.id
+-%}
+
+<style>
+  #{{ section_id }} { padding: 50px 40px; }
+  #{{ section_id }} .evm-logos__heading {
+    font-family: var(--font-mono); font-size: 12px; letter-spacing: 0.1em; text-transform: uppercase;
+    text-align: center; color: {{ section.settings.heading_color }}; margin: 0 0 32px;
+  }
+  #{{ section_id }} .evm-logos__row {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: center;
+    gap: 48px; max-width: 1200px; margin: 0 auto;
+  }
+  #{{ section_id }} .evm-logos__item img {
+    max-height: 32px; width: auto; display: block;
+    filter: grayscale(100%); opacity: 0.6; transition: opacity 0.2s;
+  }
+  #{{ section_id }} .evm-logos__item:hover img { opacity: 1; }
+  @media screen and (max-width: 749px) {
+    #{{ section_id }} .evm-logos__row { gap: 28px; }
+    #{{ section_id }} .evm-logos__item img { max-height: 24px; }
+  }
+</style>
+
+<div id="{{ section_id }}">
+  {%- if section.settings.heading != blank -%}<p class="evm-logos__heading">{{ section.settings.heading }}</p>{%- endif -%}
+  <div class="evm-logos__row">
+    {%- for block in section.blocks -%}
+      {%- if block.type == 'logo' and block.settings.image != blank -%}
+        <div class="evm-logos__item" {{ block.shopify_attributes }}>
+          <img src="{{ block.settings.image | image_url: width: 200 }}" alt="{{ block.settings.image.alt | escape }}" loading="lazy">
+        </div>
+      {%- endif -%}
+    {%- endfor -%}
+  </div>
+</div>
+
+{% schema %}
+{
+  "name": "EVM Logo List",
+  "tag": "section",
+  "class": "section-evm-logos",
+  "settings": [
+    { "type": "text", "id": "heading", "label": "Heading", "default": "As Featured In" },
+    { "type": "color", "id": "heading_color", "label": "Heading color", "default": "#666666" }
+  ],
+  "blocks": [
+    { "type": "logo", "name": "Logo", "settings": [{ "type": "image_picker", "id": "image", "label": "Logo image" }] }
+  ],
+  "presets": [
+    { "name": "EVM Logo List", "blocks": [{ "type": "logo" }, { "type": "logo" }, { "type": "logo" }, { "type": "logo" }] }
+  ]
+}
+{% endschema %}

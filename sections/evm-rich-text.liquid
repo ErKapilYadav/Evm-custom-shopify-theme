@@ -1,0 +1,58 @@
+{%- liquid
+  assign section_id = 'evm-richtext-' | append: section.id
+-%}
+
+<style>
+  #{{ section_id }} { padding: 60px 40px; text-align: center; }
+  #{{ section_id }} .evm-rt__wrap { max-width: 700px; margin: 0 auto; }
+  #{{ section_id }} .evm-rt__eyebrow {
+    font-family: var(--font-mono); font-size: 12px; letter-spacing: 0.1em;
+    text-transform: uppercase; color: {{ section.settings.eyebrow_color }}; margin: 0 0 12px;
+  }
+  #{{ section_id }} .evm-rt__heading {
+    font-family: var(--font-heading); font-size: clamp(26px, 3.5vw, 40px); font-weight: 700;
+    letter-spacing: -0.01em; color: {{ section.settings.heading_color }}; margin: 0 0 16px;
+  }
+  #{{ section_id }} .evm-rt__body {
+    font-family: var(--font-body); font-size: 16px; line-height: 1.6;
+    color: {{ section.settings.body_color }}; margin: 0 0 28px;
+  }
+  #{{ section_id }} .evm-rt__btn {
+    font-family: var(--font-mono); font-size: 13px; letter-spacing: 0.03em;
+    background: {{ section.settings.heading_color }}; color: {{ section.settings.bg_color }};
+    padding: 12px 28px; border-radius: 4px; text-decoration: none; display: inline-block;
+  }
+  #{{ section_id }} .evm-rt__btn:hover { opacity: 0.85; }
+</style>
+
+<div id="{{ section_id }}" style="background: {{ section.settings.bg_color }};">
+  <div class="evm-rt__wrap">
+    {%- if section.settings.eyebrow != blank -%}<p class="evm-rt__eyebrow">{{ section.settings.eyebrow }}</p>{%- endif -%}
+    {%- if section.settings.heading != blank -%}<h2 class="evm-rt__heading">{{ section.settings.heading }}</h2>{%- endif -%}
+    {%- if section.settings.body != blank -%}<div class="evm-rt__body">{{ section.settings.body }}</div>{%- endif -%}
+    {%- if section.settings.button_label != blank -%}
+      <a href="{{ section.settings.button_url | default: '#' }}" class="evm-rt__btn">{{ section.settings.button_label }}</a>
+    {%- endif -%}
+  </div>
+</div>
+
+{% schema %}
+{
+  "name": "EVM Rich Text",
+  "tag": "section",
+  "class": "section-evm-richtext",
+  "settings": [
+    { "type": "text", "id": "eyebrow", "label": "Eyebrow" },
+    { "type": "text", "id": "heading", "label": "Heading", "default": "Crafted With Purpose" },
+    { "type": "richtext", "id": "body", "label": "Body", "default": "<p>A short line about your brand's values or mission.</p>" },
+    { "type": "text", "id": "button_label", "label": "Button label" },
+    { "type": "url", "id": "button_url", "label": "Button URL" },
+    { "type": "header", "content": "Colors" },
+    { "type": "color", "id": "bg_color", "label": "Background", "default": "#FFFFFF" },
+    { "type": "color", "id": "eyebrow_color", "label": "Eyebrow", "default": "#666666" },
+    { "type": "color", "id": "heading_color", "label": "Heading & button bg", "default": "#111111" },
+    { "type": "color", "id": "body_color", "label": "Body text", "default": "#444444" }
+  ],
+  "presets": [{ "name": "EVM Rich Text" }]
+}
+{% endschema %}

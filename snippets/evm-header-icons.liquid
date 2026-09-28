@@ -1,0 +1,31 @@
+{% comment %} snippets/evm-header-icons.liquid — usage: {% render 'evm-header-icons', section: section %} {% endcomment %}
+
+{% if section.settings.show_search %}
+  <a href="{{ routes.search_url }}" class="evm-header__icon" aria-label="Search">
+    <svg viewBox="0 0 24 24" fill="none" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+      <circle cx="11" cy="11" r="7"></circle>
+      <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+    </svg>
+  </a>
+{% endif %}
+
+{% if section.settings.show_account %}
+  <a href="{{ routes.account_url }}" class="evm-header__icon" aria-label="Account">
+    <svg viewBox="0 0 24 24" fill="none" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+      <circle cx="12" cy="8" r="4"></circle>
+      <path d="M4 20c0-4.4 3.6-8 8-8s8 3.6 8 8"></path>
+    </svg>
+  </a>
+{% endif %}
+
+{% if section.settings.show_cart %}
+  <a href="{{ routes.cart_url }}" class="evm-header__icon" aria-label="Cart">
+    <svg viewBox="0 0 24 24" fill="none" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M6 8h12l-1 12H7L6 8z"></path>
+      <path d="M9 8V6a3 3 0 0 1 6 0v2"></path>
+    </svg>
+    {% if cart.item_count > 0 %}
+      <span class="evm-header__cart-count">{{ cart.item_count }}</span>
+    {% endif %}
+  </a>
+{% endif %}

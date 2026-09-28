@@ -1,0 +1,278 @@
+{%- liquid
+  assign section_id = 'evm-featured-' | append: section.id
+  assign collection = section.settings.collection
+  assign product_limit = section.settings.product_limit
+-%}
+
+<style>
+  #{{ section_id }} {
+    padding: 40px 40px;
+  }
+
+  #{{ section_id }} .evm-feat__top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 32px;
+    gap: 20px;
+  }
+
+  #{{ section_id }} .evm-feat__heading {
+    font-family: var(--font-heading);
+    font-size: clamp(24px, 3vw, 36px);
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    margin: 0;
+    color: {{ section.settings.heading_color }};
+  }
+
+  #{{ section_id }} .evm-feat__view-all {
+    font-family: var(--font-mono);
+    font-size: 13px;
+    letter-spacing: 0.04em;
+    padding: 12px 24px;
+    border-radius: 4px;
+    text-decoration: none;
+    white-space: nowrap;
+    background: {{ section.settings.button_bg_color }};
+    color: {{ section.settings.button_text_color }};
+    border: 2px solid {{ section.settings.button_bg_color }};
+  }
+  #{{ section_id }} .evm-feat__view-all:hover { opacity: 0.85; }
+
+  #{{ section_id }} .evm-feat__row-wrap {
+    position: relative;
+  }
+
+  #{{ section_id }} .evm-feat__track {
+    display: flex;
+    gap: 20px;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+  }
+  #{{ section_id }} .evm-feat__track::-webkit-scrollbar { display: none; }
+
+  #{{ section_id }} .evm-feat__card {
+    flex: 0 0 calc(25% - 15px);
+    min-width: 220px;
+    scroll-snap-align: start;
+    text-decoration: none;
+    color: inherit;
+    display: block;
+  }
+
+  #{{ section_id }} .evm-feat__image-wrap {
+    width: 100%;
+    aspect-ratio: 3 / 4;
+    overflow: hidden;
+    background: #f2f2f2;
+    border-radius: 4px;
+    margin-bottom: 12px;
+  }
+
+  #{{ section_id }} .evm-feat__image-wrap img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+
+  #{{ section_id }} .evm-feat__name {
+    font-family: var(--font-body);
+    font-size: 15px;
+    margin: 0 0 6px;
+    color: {{ section.settings.text_color }};
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  #{{ section_id }} .evm-feat__price {
+    font-family: var(--font-mono);
+    font-size: 14px;
+    letter-spacing: 0.02em;
+    color: {{ section.settings.text_color }};
+  }
+
+  #{{ section_id }} .evm-feat__price s {
+    opacity: 0.5;
+    margin-right: 6px;
+  }
+
+  #{{ section_id }} .evm-feat__arrow {
+    position: absolute;
+    top: 40%;
+    transform: translateY(-50%);
+    z-index: 5;
+    background: #ffffff;
+    border: 1px solid #e5e5e5;
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.08);
+  }
+  #{{ section_id }} .evm-feat__arrow--prev { left: -20px; }
+  #{{ section_id }} .evm-feat__arrow--next { right: -20px; }
+  #{{ section_id }} .evm-feat__arrow svg { width: 16px; height: 16px; fill: none; stroke: #111; stroke-width: 2; }
+
+  @media screen and (max-width: 749px) {
+    #{{ section_id }} { padding: 40px 20px; }
+    #{{ section_id }} .evm-feat__card { flex: 0 0 calc(70% - 10px); min-width: 160px; }
+    #{{ section_id }} .evm-feat__arrow { display: none; }
+  }
+</style>
+
+<div id="{{ section_id }}" class="evm-featured-section">
+  <div class="evm-feat__top">
+    <h2 class="evm-feat__heading">{{ section.settings.heading }}</h2>
+    {%- if section.settings.button_label != blank -%}
+      <a href="{{ section.settings.button_url | default: collection.url | default: '/collections/all' }}" class="evm-feat__view-all">{{ section.settings.button_label }}</a>
+    {%- endif -%}
+  </div>
+
+  <div class="evm-feat__row-wrap">
+    <div class="evm-feat__track" id="{{ section_id }}-track">
+      {%- if collection != blank -%}
+        {%- for product in collection.products limit: product_limit -%}
+          <a href="{{ product.url }}" class="evm-feat__card">
+            <div class="evm-feat__image-wrap">
+              {%- if product.featured_image != blank -%}
+                <img
+                  src="{{ product.featured_image | image_url: width: 600 }}"
+                  srcset="{{ product.featured_image | image_url: width: 400 }} 400w, {{ product.featured_image | image_url: width: 600 }} 600w, {{ product.featured_image | image_url: width: 800 }} 800w"
+                  sizes="(max-width: 749px) 70vw, 25vw"
+                  width="{{ product.featured_image.width }}"
+                  height="{{ product.featured_image.height }}"
+                  alt="{{ product.featured_image.alt | escape }}"
+                  loading="lazy"
+                >
+              {%- endif -%}
+            </div>
+            <p class="evm-feat__name">{{ product.title }}</p>
+            <p class="evm-feat__price">
+              {%- if product.compare_at_price > product.price -%}
+                <s>{{ product.compare_at_price | money }}</s>{{ product.price | money }}
+              {%- else -%}
+                {{ product.price | money }}
+              {%- endif -%}
+            </p>
+          </a>
+        {%- endfor -%}
+      {%- endif -%}
+    </div>
+
+    {%- if collection.products.size > 4 -%}
+      <button class="evm-feat__arrow evm-feat__arrow--prev" aria-label="Previous products" data-evm-feat-prev>
+        <svg viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"></polyline></svg>
+      </button>
+      <button class="evm-feat__arrow evm-feat__arrow--next" aria-label="Next products" data-evm-feat-next>
+        <svg viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"></polyline></svg>
+      </button>
+    {%- endif -%}
+  </div>
+</div>
+
+<script>
+  (function () {
+    var root = document.getElementById('{{ section_id }}');
+    if (!root) return;
+    var track = document.getElementById('{{ section_id }}-track');
+    var prev = root.querySelector('[data-evm-feat-prev]');
+    var next = root.querySelector('[data-evm-feat-next]');
+    if (!track) return;
+
+    function scrollAmount() {
+      var card = track.querySelector('.evm-feat__card');
+      if (!card) return track.clientWidth;
+      var style = getComputedStyle(track);
+      var gap = parseInt(style.gap || 20, 10);
+      return card.offsetWidth + gap;
+    }
+
+    if (prev) prev.addEventListener('click', function () {
+      track.scrollBy({ left: -scrollAmount(), behavior: 'smooth' });
+    });
+    if (next) next.addEventListener('click', function () {
+      track.scrollBy({ left: scrollAmount(), behavior: 'smooth' });
+    });
+  })();
+</script>
+
+{% schema %}
+{
+  "name": "EVM Featured Products",
+  "tag": "section",
+  "class": "section-evm-featured",
+  "settings": [
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "default": "Featured Products"
+    },
+    {
+      "type": "collection",
+      "id": "collection",
+      "label": "Collection"
+    },
+    {
+      "type": "range",
+      "id": "product_limit",
+      "label": "Number of products to pull in",
+      "min": 4,
+      "max": 20,
+      "step": 1,
+      "default": 8
+    },
+    {
+      "type": "text",
+      "id": "button_label",
+      "label": "Button label",
+      "default": "View All"
+    },
+    {
+      "type": "url",
+      "id": "button_url",
+      "label": "Button URL (defaults to collection page)"
+    },
+    {
+      "type": "header",
+      "content": "Colors"
+    },
+    {
+      "type": "color",
+      "id": "heading_color",
+      "label": "Heading color",
+      "default": "#111111"
+    },
+    {
+      "type": "color",
+      "id": "text_color",
+      "label": "Product name & price color",
+      "default": "#111111"
+    },
+    {
+      "type": "color",
+      "id": "button_bg_color",
+      "label": "Button background",
+      "default": "#111111"
+    },
+    {
+      "type": "color",
+      "id": "button_text_color",
+      "label": "Button text",
+      "default": "#FFFFFF"
+    }
+  ],
+  "presets": [
+    {
+      "name": "EVM Featured Products"
+    }
+  ]
+}
+{% endschema %}

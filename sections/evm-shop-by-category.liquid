@@ -1,0 +1,312 @@
+{%- liquid
+  assign section_id = 'evm-cat-' | append: section.id
+  assign tiles = section.blocks | where: 'type', 'category'
+  assign tile_1 = tiles[0]
+  assign tile_2 = tiles[1]
+  assign tile_3 = tiles[2]
+  assign tile_4 = tiles[3]
+  assign grid_height = section.settings.grid_height | append: 'px'
+-%}
+
+<style>
+  #{{ section_id }} {
+    padding: 60px 40px;
+  }
+
+  #{{ section_id }} .evm-cat__top {
+    text-align: center;
+    margin-bottom: 40px;
+  }
+
+  #{{ section_id }} .evm-cat__eyebrow {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: {{ section.settings.eyebrow_color }};
+    margin: 0 0 12px;
+  }
+
+  #{{ section_id }} .evm-cat__heading {
+    font-family: var(--font-heading);
+    font-size: clamp(28px, 4vw, 44px);
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    margin: 0;
+    color: {{ section.settings.heading_color }};
+  }
+
+  #{{ section_id }} .evm-cat__grid {
+    display: flex;
+    gap: 16px;
+    height: {{ grid_height }};
+    max-width: 1400px;
+    margin: 0 auto;
+  }
+
+  #{{ section_id }} .evm-cat__left {
+    flex: 0 0 44%;
+    height: 100%;
+  }
+
+  #{{ section_id }} .evm-cat__right {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    height: 100%;
+  }
+
+  #{{ section_id }} .evm-cat__wide {
+    flex: 1 1 50%;
+    min-height: 0;
+  }
+
+  #{{ section_id }} .evm-cat__bottom-row {
+    flex: 1 1 50%;
+    display: flex;
+    gap: 16px;
+    min-height: 0;
+  }
+
+  #{{ section_id }} .evm-cat__small {
+    flex: 1;
+    height: 100%;
+  }
+
+  #{{ section_id }} .evm-cat__tile {
+    position: relative;
+    display: block;
+    width: 100%;
+    height: 100%;
+    border-radius: 6px;
+    overflow: hidden;
+    text-decoration: none;
+  }
+
+  #{{ section_id }} .evm-cat__tile img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+
+  #{{ section_id }} .evm-cat__tile::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(to top, rgba(0,0,0,0.45) 0%, rgba(0,0,0,0) 45%);
+    pointer-events: none;
+  }
+
+  #{{ section_id }} .evm-cat__label {
+    position: absolute;
+    bottom: 18px;
+    left: 20px;
+    z-index: 2;
+    font-family: var(--font-heading);
+    font-size: 18px;
+    font-weight: 600;
+    color: #ffffff;
+    margin: 0;
+  }
+
+  #{{ section_id }} .evm-cat__btn {
+    position: absolute;
+    bottom: 16px;
+    right: 20px;
+    z-index: 2;
+    font-family: var(--font-mono);
+    font-size: 13px;
+    letter-spacing: 0.03em;
+    background: #ffffff;
+    color: #111111;
+    padding: 10px 20px;
+    border-radius: 999px;
+    text-decoration: none;
+  }
+  #{{ section_id }} .evm-cat__btn:hover { opacity: 0.85; }
+
+  @media screen and (max-width: 749px) {
+    #{{ section_id }} { padding: 40px 20px; }
+    #{{ section_id }} .evm-cat__grid {
+      flex-direction: column;
+      height: auto;
+    }
+    #{{ section_id }} .evm-cat__left {
+      flex: none;
+      height: 240px;
+    }
+    #{{ section_id }} .evm-cat__right {
+      height: auto;
+    }
+    #{{ section_id }} .evm-cat__wide {
+      flex: none;
+      height: 200px;
+    }
+    #{{ section_id }} .evm-cat__bottom-row {
+      flex: none;
+      height: 160px;
+    }
+  }
+</style>
+
+<div id="{{ section_id }}" class="evm-cat-section">
+  <div class="evm-cat__top">
+    {%- if section.settings.eyebrow != blank -%}
+      <p class="evm-cat__eyebrow">{{ section.settings.eyebrow }}</p>
+    {%- endif -%}
+    {%- if section.settings.heading != blank -%}
+      <h2 class="evm-cat__heading">{{ section.settings.heading }}</h2>
+    {%- endif -%}
+  </div>
+
+  <div class="evm-cat__grid">
+    <div class="evm-cat__left">
+      {%- if tile_1 -%}
+        <a href="{{ tile_1.settings.url | default: '#' }}" class="evm-cat__tile" {{ tile_1.shopify_attributes }}>
+          {%- if tile_1.settings.image != blank -%}
+            <img src="{{ tile_1.settings.image | image_url: width: 900   }}" alt="{{ tile_1.settings.label | escape }}" loading="lazy">
+          {%- endif -%}
+          {%- if tile_1.settings.label != blank -%}<p class="evm-cat__label">{{ tile_1.settings.label }}</p>{%- endif -%}
+          {%- if tile_1.settings.button_label != blank -%}
+            <span class="evm-cat__btn">{{ tile_1.settings.button_label }}</span>
+          {%- endif -%}
+        </a>
+      {%- endif -%}
+    </div>
+
+    <div class="evm-cat__right">
+      <div class="evm-cat__wide">
+        {%- if tile_2 -%}
+          <a href="{{ tile_2.settings.url | default: '#' }}" class="evm-cat__tile" {{ tile_2.shopify_attributes }}>
+            {%- if tile_2.settings.image != blank -%}
+              <img src="{{ tile_2.settings.image | image_url: width: 900 }}" alt="{{ tile_2.settings.label | escape }}" loading="lazy">
+            {%- endif -%}
+            {%- if tile_2.settings.label != blank -%}<p class="evm-cat__label">{{ tile_2.settings.label }}</p>{%- endif -%}
+            {%- if tile_2.settings.button_label != blank -%}
+              <span class="evm-cat__btn">{{ tile_2.settings.button_label }}</span>
+            {%- endif -%}
+          </a>
+        {%- endif -%}
+      </div>
+
+      <div class="evm-cat__bottom-row">
+        <div class="evm-cat__small">
+          {%- if tile_3 -%}
+            <a href="{{ tile_3.settings.url | default: '#' }}" class="evm-cat__tile" {{ tile_3.shopify_attributes }}>
+              {%- if tile_3.settings.image != blank -%}
+                <img src="{{ tile_3.settings.image | image_url: width: 600 }}" alt="{{ tile_3.settings.label | escape }}" loading="lazy">
+              {%- endif -%}
+              {%- if tile_3.settings.label != blank -%}<p class="evm-cat__label">{{ tile_3.settings.label }}</p>{%- endif -%}
+              {%- if tile_3.settings.button_label != blank -%}
+                <span class="evm-cat__btn">{{ tile_3.settings.button_label }}</span>
+              {%- endif -%}
+            </a>
+          {%- endif -%}
+        </div>
+        <div class="evm-cat__small">
+          {%- if tile_4 -%}
+            <a href="{{ tile_4.settings.url | default: '#' }}" class="evm-cat__tile" {{ tile_4.shopify_attributes }}>
+              {%- if tile_4.settings.image != blank -%}
+                <img src="{{ tile_4.settings.image | image_url: width: 600 }}" alt="{{ tile_4.settings.label | escape }}" loading="lazy">
+              {%- endif -%}
+              {%- if tile_4.settings.label != blank -%}<p class="evm-cat__label">{{ tile_4.settings.label }}</p>{%- endif -%}
+              {%- if tile_4.settings.button_label != blank -%}
+                <span class="evm-cat__btn">{{ tile_4.settings.button_label }}</span>
+              {%- endif -%}
+            </a>
+          {%- endif -%}
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+{% schema %}
+{
+  "name": "EVM Shop by Category",
+  "tag": "section",
+  "class": "section-evm-category",
+  "settings": [
+    {
+      "type": "text",
+      "id": "eyebrow",
+      "label": "Eyebrow label",
+      "default": "Explore Atlas"
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "default": "Shop by Category"
+    },
+    {
+      "type": "range",
+      "id": "grid_height",
+      "label": "Grid height (px)",
+      "min": 300,
+      "max": 700,
+      "step": 20,
+      "default": 520
+    },
+    {
+      "type": "header",
+      "content": "Colors"
+    },
+    {
+      "type": "color",
+      "id": "eyebrow_color",
+      "label": "Eyebrow color",
+      "default": "#666666"
+    },
+    {
+      "type": "color",
+      "id": "heading_color",
+      "label": "Heading color",
+      "default": "#111111"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "category",
+      "name": "Category Tile",
+      "settings": [
+        {
+          "type": "image_picker",
+          "id": "image",
+          "label": "Image"
+        },
+        {
+          "type": "text",
+          "id": "label",
+          "label": "Category name"
+        },
+        {
+          "type": "url",
+          "id": "url",
+          "label": "Link"
+        },
+        {
+          "type": "text",
+          "id": "button_label",
+          "label": "Button label (optional, e.g. 'Shop Now')"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "EVM Shop by Category",
+      "blocks": [
+        { "type": "category", "settings": { "label": "Outerwear", "button_label": "Shop Now" } },
+        { "type": "category", "settings": { "label": "Accessories" } },
+        { "type": "category", "settings": { "label": "Essentials" } },
+        { "type": "category", "settings": { "label": "Jewelry" } }
+      ]
+    }
+  ]
+}
+{% endschema %}

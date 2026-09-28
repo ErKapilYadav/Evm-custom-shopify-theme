@@ -1,0 +1,46 @@
+{
+  "type": "footer",
+  "name": "t:general.footer",
+  "sections": {
+    "footer": {
+      "type": "footer",
+      "blocks": {
+        "about-1": {
+          "type": "about",
+          "settings": {
+            "heading": "About The Brand"
+          }
+        },
+        "menu-1": {
+          "type": "menu",
+          "settings": {
+            "heading": "Customer Care"
+          }
+        },
+        "menu-2": {
+          "type": "menu",
+          "settings": {
+            "heading": "Resources"
+          }
+        },
+        "newsletter-1": {
+          "type": "newsletter",
+          "settings": {
+            "heading": "Stay In Touch",
+            "button_label": "Subscribe"
+          }
+        }
+      },
+      "block_order": [
+        "about-1",
+        "menu-1",
+        "menu-2",
+        "newsletter-1"
+      ],
+      "settings": {}
+    }
+  },
+  "order": [
+    "footer"
+  ]
+}
