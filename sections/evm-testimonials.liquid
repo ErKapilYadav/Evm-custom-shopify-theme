@@ -1,0 +1,233 @@
+{%- liquid
+  assign section_id = 'evm-reviews-' | append: section.id
+-%}
+
+<style>
+  #{{ section_id }} {
+    padding: 70px 40px;
+    background: {{ section.settings.bg_color }};
+  }
+
+  #{{ section_id }} .evm-rv__top {
+    text-align: center;
+    margin-bottom: 44px;
+  }
+
+  #{{ section_id }} .evm-rv__eyebrow {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: {{ section.settings.eyebrow_color }};
+    margin: 0 0 12px;
+  }
+
+  #{{ section_id }} .evm-rv__heading {
+    font-family: var(--font-heading);
+    font-size: clamp(28px, 4vw, 44px);
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    color: {{ section.settings.heading_color }};
+    margin: 0;
+  }
+
+  #{{ section_id }} .evm-rv__grid {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 24px;
+    max-width: 1400px;
+    margin: 0 auto;
+  }
+
+  #{{ section_id }} .evm-rv__card {
+    flex: 1 1 300px;
+    background: {{ section.settings.card_bg_color }};
+    border-radius: 8px;
+    padding: 32px 28px;
+    display: flex;
+    flex-direction: column;
+  }
+
+  #{{ section_id }} .evm-rv__stars {
+    display: flex;
+    gap: 3px;
+    margin-bottom: 18px;
+  }
+  #{{ section_id }} .evm-rv__stars svg {
+    width: 16px;
+    height: 16px;
+  }
+  #{{ section_id }} .evm-rv__star--on { fill: {{ section.settings.star_color }}; }
+  #{{ section_id }} .evm-rv__star--off { fill: {{ section.settings.star_color }}; opacity: 0.25; }
+
+  #{{ section_id }} .evm-rv__quote {
+    font-family: var(--font-body);
+    font-size: 15px;
+    line-height: 1.65;
+    color: {{ section.settings.text_color }};
+    margin: 0 0 24px;
+    flex: 1;
+  }
+  #{{ section_id }} .evm-rv__quote p { margin: 0; }
+
+  #{{ section_id }} .evm-rv__author {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  #{{ section_id }} .evm-rv__avatar {
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    overflow: hidden;
+    flex-shrink: 0;
+    background: {{ section.settings.heading_color }};
+    color: {{ section.settings.card_bg_color }};
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: var(--font-heading);
+    font-weight: 600;
+    font-size: 16px;
+  }
+  #{{ section_id }} .evm-rv__avatar img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+
+  #{{ section_id }} .evm-rv__name {
+    font-family: var(--font-heading);
+    font-size: 15px;
+    font-weight: 600;
+    color: {{ section.settings.heading_color }};
+    margin: 0;
+  }
+
+  #{{ section_id }} .evm-rv__meta {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: {{ section.settings.eyebrow_color }};
+    margin: 2px 0 0;
+  }
+
+  @media screen and (max-width: 749px) {
+    #{{ section_id }} { padding: 50px 20px; }
+    #{{ section_id }} .evm-rv__card { flex: 1 1 100%; }
+  }
+</style>
+
+<div id="{{ section_id }}">
+  <div class="evm-rv__top">
+    {%- if section.settings.eyebrow != blank -%}
+      <p class="evm-rv__eyebrow">{{ section.settings.eyebrow }}</p>
+    {%- endif -%}
+    {%- if section.settings.heading != blank -%}
+      <h2 class="evm-rv__heading">{{ section.settings.heading }}</h2>
+    {%- endif -%}
+  </div>
+
+  <div class="evm-rv__grid">
+    {%- for block in section.blocks -%}
+      {%- if block.type == 'review' -%}
+        <div class="evm-rv__card" {{ block.shopify_attributes }}>
+          <div class="evm-rv__stars" aria-label="{{ block.settings.rating }} out of 5 stars">
+            {%- for i in (1..5) -%}
+              <svg viewBox="0 0 24 24" class="{% if i <= block.settings.rating %}evm-rv__star--on{% else %}evm-rv__star--off{% endif %}" aria-hidden="true">
+                <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"></path>
+              </svg>
+            {%- endfor -%}
+          </div>
+
+          {%- if block.settings.quote != blank -%}
+            <div class="evm-rv__quote">{{ block.settings.quote }}</div>
+          {%- endif -%}
+
+          <div class="evm-rv__author">
+            <div class="evm-rv__avatar">
+              {%- if block.settings.avatar != blank -%}
+                <img
+                  src="{{ block.settings.avatar | image_url: width: 100 }}"
+                  width="{{ block.settings.avatar.width }}"
+                  height="{{ block.settings.avatar.height }}"
+                  alt="{{ block.settings.name | escape }}"
+                  loading="lazy"
+                >
+              {%- else -%}
+                {{ block.settings.name | slice: 0 | upcase }}
+              {%- endif -%}
+            </div>
+            <div>
+              {%- if block.settings.name != blank -%}<p class="evm-rv__name">{{ block.settings.name }}</p>{%- endif -%}
+              {%- if block.settings.meta != blank -%}<p class="evm-rv__meta">{{ block.settings.meta }}</p>{%- endif -%}
+            </div>
+          </div>
+        </div>
+      {%- endif -%}
+    {%- endfor -%}
+  </div>
+</div>
+
+{% schema %}
+{
+  "name": "EVM Testimonials",
+  "tag": "section",
+  "class": "section-evm-reviews",
+  "settings": [
+    { "type": "text", "id": "eyebrow", "label": "Eyebrow label", "default": "Customer Love" },
+    { "type": "text", "id": "heading", "label": "Heading", "default": "What Our Customers Say" },
+    { "type": "header", "content": "Colors" },
+    { "type": "color", "id": "bg_color", "label": "Section background", "default": "#F4F3F1" },
+    { "type": "color", "id": "card_bg_color", "label": "Card background", "default": "#FFFFFF" },
+    { "type": "color", "id": "eyebrow_color", "label": "Eyebrow & meta color", "default": "#777777" },
+    { "type": "color", "id": "heading_color", "label": "Heading & name color", "default": "#111111" },
+    { "type": "color", "id": "text_color", "label": "Review text color", "default": "#444444" },
+    { "type": "color", "id": "star_color", "label": "Star color", "default": "#111111" }
+  ],
+  "blocks": [
+    {
+      "type": "review",
+      "name": "Review",
+      "settings": [
+        { "type": "range", "id": "rating", "label": "Star rating", "min": 1, "max": 5, "step": 1, "default": 5 },
+        { "type": "richtext", "id": "quote", "label": "Review text", "default": "<p>Beautifully made and fits perfectly. The quality is noticeable the moment you put it on.</p>" },
+        { "type": "text", "id": "name", "label": "Customer name", "default": "Customer Name" },
+        { "type": "text", "id": "meta", "label": "Label (e.g. Verified Buyer)", "default": "Verified Buyer" },
+        { "type": "image_picker", "id": "avatar", "label": "Photo (optional)" }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "EVM Testimonials",
+      "blocks": [
+        {
+          "type": "review",
+          "settings": {
+            "name": "Aarav S.",
+            "quote": "<p>The coat is exactly what I was hoping for. Heavy, structured and it holds its shape beautifully.</p>"
+          }
+        },
+        {
+          "type": "review",
+          "settings": {
+            "name": "Meera K.",
+            "quote": "<p>Great attention to detail. The stitching and hardware feel considered, nothing extra, nothing missing.</p>"
+          }
+        },
+        {
+          "type": "review",
+          "settings": {
+            "name": "Rohan P.",
+            "quote": "<p>Fast delivery and the fit is spot on. I have already ordered a second piece.</p>"
+          }
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}
