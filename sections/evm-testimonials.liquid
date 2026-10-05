@@ -1,11 +1,23 @@
 {%- liquid
   assign section_id = 'evm-reviews-' | append: section.id
+  assign reviews = section.blocks | where: 'type', 'review'
+  assign per_view = section.settings.cards_per_view | plus: 0
+
+  case per_view
+    when 1
+      assign vp_max = '760px'
+    when 2
+      assign vp_max = '1040px'
+    else
+      assign vp_max = '1400px'
+  endcase
 -%}
 
 <style>
   #{{ section_id }} {
     padding: 70px 40px;
     background: {{ section.settings.bg_color }};
+    overflow: hidden;
   }
 
   #{{ section_id }} .evm-rv__top {
@@ -31,19 +43,36 @@
     margin: 0;
   }
 
-  #{{ section_id }} .evm-rv__grid {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 24px;
-    max-width: 1400px;
+  /* ---- Slider ---- */
+  #{{ section_id }} .evm-rv__stage {
+    position: relative;
+    max-width: {{ vp_max }};
     margin: 0 auto;
   }
 
+  #{{ section_id }} .evm-rv__viewport {
+    overflow: hidden;
+    cursor: grab;
+    user-select: none;
+    touch-action: pan-y;
+  }
+  #{{ section_id }} .evm-rv__viewport.is-dragging { cursor: grabbing; }
+
+  #{{ section_id }} .evm-rv__track {
+    --per-view: {{ per_view }};
+    --gap: 24px;
+    display: flex;
+    gap: var(--gap);
+    will-change: transform;
+  }
+
   #{{ section_id }} .evm-rv__card {
-    flex: 1 1 300px;
+    flex: 0 0 calc((100% - (var(--per-view) - 1) * var(--gap)) / var(--per-view));
+    min-width: 0;
+    box-sizing: border-box;
     background: {{ section.settings.card_bg_color }};
     border-radius: 8px;
-    padding: 32px 28px;
+    padding: 36px 32px;
     display: flex;
     flex-direction: column;
   }
@@ -53,10 +82,7 @@
     gap: 3px;
     margin-bottom: 18px;
   }
-  #{{ section_id }} .evm-rv__stars svg {
-    width: 16px;
-    height: 16px;
-  }
+  #{{ section_id }} .evm-rv__stars svg { width: 16px; height: 16px; }
   #{{ section_id }} .evm-rv__star--on { fill: {{ section.settings.star_color }}; }
   #{{ section_id }} .evm-rv__star--off { fill: {{ section.settings.star_color }}; opacity: 0.25; }
 
@@ -96,6 +122,8 @@
     height: 100%;
     object-fit: cover;
     display: block;
+    pointer-events: none;
+    -webkit-user-drag: none;
   }
 
   #{{ section_id }} .evm-rv__name {
@@ -115,13 +143,76 @@
     margin: 2px 0 0;
   }
 
+  /* One card at a time: centered, larger quote */
+  #{{ section_id }} .evm-rv--single .evm-rv__card { align-items: center; text-align: center; padding: 44px 40px; }
+  #{{ section_id }} .evm-rv--single .evm-rv__stars { justify-content: center; }
+  #{{ section_id }} .evm-rv--single .evm-rv__quote { font-size: 18px; }
+  #{{ section_id }} .evm-rv--single .evm-rv__author { justify-content: center; text-align: left; }
+
+  /* Arrows */
+  #{{ section_id }} .evm-rv__arrow {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    z-index: 5;
+    width: 42px;
+    height: 42px;
+    border-radius: 50%;
+    border: 1px solid rgba(0,0,0,0.12);
+    background: #ffffff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.08);
+  }
+  #{{ section_id }} .evm-rv__arrow--prev { left: -58px; }
+  #{{ section_id }} .evm-rv__arrow--next { right: -58px; }
+  #{{ section_id }} .evm-rv__arrow svg { width: 16px; height: 16px; fill: none; stroke: #111; stroke-width: 2; }
+
+  /* Dots */
+  #{{ section_id }} .evm-rv__dots {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 28px;
+  }
+  #{{ section_id }} .evm-rv__dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    border: none;
+    padding: 0;
+    cursor: pointer;
+    background: {{ section.settings.heading_color }};
+    opacity: 0.25;
+  }
+  #{{ section_id }} .evm-rv__dot.is-active { opacity: 1; transform: scale(1.3); }
+
+  /* Not enough cards to slide: hide controls */
+  #{{ section_id }} .evm-rv.is-static .evm-rv__arrow,
+  #{{ section_id }} .evm-rv.is-static .evm-rv__dots { display: none; }
+  #{{ section_id }} .evm-rv.is-static .evm-rv__viewport { cursor: default; }
+  #{{ section_id }} .evm-rv.is-static .evm-rv__track { justify-content: center; }
+
+  @media screen and (max-width: 1100px) {
+    #{{ section_id }} .evm-rv__arrow { display: none; }
+  }
+
   @media screen and (max-width: 749px) {
     #{{ section_id }} { padding: 50px 20px; }
-    #{{ section_id }} .evm-rv__card { flex: 1 1 100%; }
+    #{{ section_id }} .evm-rv__stage { max-width: none; }
+    #{{ section_id }} .evm-rv__track { --per-view: 1; }
+    #{{ section_id }} .evm-rv__card { padding: 30px 24px; }
   }
 </style>
 
-<div id="{{ section_id }}">
+<div
+  id="{{ section_id }}"
+  data-autoplay="{{ section.settings.autoplay }}"
+  data-speed="{{ section.settings.autoplay_speed | times: 1000 }}"
+>
   <div class="evm-rv__top">
     {%- if section.settings.eyebrow != blank -%}
       <p class="evm-rv__eyebrow">{{ section.settings.eyebrow }}</p>
@@ -131,55 +222,272 @@
     {%- endif -%}
   </div>
 
-  <div class="evm-rv__grid">
-    {%- for block in section.blocks -%}
-      {%- if block.type == 'review' -%}
-        <div class="evm-rv__card" {{ block.shopify_attributes }}>
-          <div class="evm-rv__stars" aria-label="{{ block.settings.rating }} out of 5 stars">
-            {%- for i in (1..5) -%}
-              <svg viewBox="0 0 24 24" class="{% if i <= block.settings.rating %}evm-rv__star--on{% else %}evm-rv__star--off{% endif %}" aria-hidden="true">
-                <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"></path>
-              </svg>
-            {%- endfor -%}
-          </div>
+  <div class="evm-rv{% if per_view == 1 %} evm-rv--single{% endif %}">
+    <div class="evm-rv__stage">
+      <div class="evm-rv__viewport">
+        <div class="evm-rv__track">
+          {%- for block in reviews -%}
+            <div class="evm-rv__card" {{ block.shopify_attributes }}>
+              <div class="evm-rv__stars" aria-label="{{ block.settings.rating }} out of 5 stars">
+                {%- for i in (1..5) -%}
+                  <svg viewBox="0 0 24 24" class="{% if i <= block.settings.rating %}evm-rv__star--on{% else %}evm-rv__star--off{% endif %}" aria-hidden="true">
+                    <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"></path>
+                  </svg>
+                {%- endfor -%}
+              </div>
 
-          {%- if block.settings.quote != blank -%}
-            <div class="evm-rv__quote">{{ block.settings.quote }}</div>
-          {%- endif -%}
-
-          <div class="evm-rv__author">
-            <div class="evm-rv__avatar">
-              {%- if block.settings.avatar != blank -%}
-                <img
-                  src="{{ block.settings.avatar | image_url: width: 100 }}"
-                  width="{{ block.settings.avatar.width }}"
-                  height="{{ block.settings.avatar.height }}"
-                  alt="{{ block.settings.name | escape }}"
-                  loading="lazy"
-                >
-              {%- else -%}
-                {{ block.settings.name | slice: 0 | upcase }}
+              {%- if block.settings.quote != blank -%}
+                <div class="evm-rv__quote">{{ block.settings.quote }}</div>
               {%- endif -%}
+
+              <div class="evm-rv__author">
+                <div class="evm-rv__avatar">
+                  {%- if block.settings.avatar != blank -%}
+                    <img
+                      src="{{ block.settings.avatar | image_url: width: 100 }}"
+                      width="{{ block.settings.avatar.width }}"
+                      height="{{ block.settings.avatar.height }}"
+                      alt="{{ block.settings.name | escape }}"
+                      draggable="false"
+                      loading="lazy"
+                    >
+                  {%- else -%}
+                    {{ block.settings.name | slice: 0 | upcase }}
+                  {%- endif -%}
+                </div>
+                <div>
+                  {%- if block.settings.name != blank -%}<p class="evm-rv__name">{{ block.settings.name }}</p>{%- endif -%}
+                  {%- if block.settings.meta != blank -%}<p class="evm-rv__meta">{{ block.settings.meta }}</p>{%- endif -%}
+                </div>
+              </div>
             </div>
-            <div>
-              {%- if block.settings.name != blank -%}<p class="evm-rv__name">{{ block.settings.name }}</p>{%- endif -%}
-              {%- if block.settings.meta != blank -%}<p class="evm-rv__meta">{{ block.settings.meta }}</p>{%- endif -%}
-            </div>
-          </div>
+          {%- endfor -%}
         </div>
+      </div>
+
+      {%- if section.settings.show_arrows -%}
+        <button class="evm-rv__arrow evm-rv__arrow--prev" aria-label="Previous review" data-evm-rv-prev>
+          <svg viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"></polyline></svg>
+        </button>
+        <button class="evm-rv__arrow evm-rv__arrow--next" aria-label="Next review" data-evm-rv-next>
+          <svg viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"></polyline></svg>
+        </button>
       {%- endif -%}
-    {%- endfor -%}
+    </div>
+
+    {%- if section.settings.show_dots -%}
+      <div class="evm-rv__dots">
+        {%- for block in reviews -%}
+          <button class="evm-rv__dot{% if forloop.first %} is-active{% endif %}" data-evm-rv-dot="{{ forloop.index0 }}" aria-label="Go to review {{ forloop.index }}"></button>
+        {%- endfor -%}
+      </div>
+    {%- endif -%}
   </div>
 </div>
+
+<script>
+  (function () {
+    var root = document.getElementById('{{ section_id }}');
+    if (!root) return;
+
+    var wrap = root.querySelector('.evm-rv');
+    var viewport = root.querySelector('.evm-rv__viewport');
+    var track = root.querySelector('.evm-rv__track');
+    var dots = Array.from(root.querySelectorAll('[data-evm-rv-dot]'));
+    var prevBtn = root.querySelector('[data-evm-rv-prev]');
+    var nextBtn = root.querySelector('[data-evm-rv-next]');
+    if (!track) return;
+
+    var originals = Array.from(track.children);
+    var total = originals.length;
+    var perView = 1;
+    var index = 0;
+    var animating = false;
+    var autoplayTimer = null;
+    var autoplayOn = root.getAttribute('data-autoplay') === 'true' &&
+      !(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+    var speed = parseInt(root.getAttribute('data-speed'), 10) || 5000;
+
+    function getPerView() {
+      var v = parseInt(getComputedStyle(track).getPropertyValue('--per-view'), 10);
+      return v > 0 ? v : 1;
+    }
+
+    function step() {
+      var gap = parseFloat(getComputedStyle(track).columnGap) || 0;
+      return track.children[0].getBoundingClientRect().width + gap;
+    }
+
+    function setPos(animate) {
+      track.style.transition = animate ? 'transform 0.5s ease' : 'none';
+      track.style.transform = 'translateX(' + (-index * step()) + 'px)';
+    }
+
+    function clearClones() {
+      Array.from(track.querySelectorAll('.evm-rv__clone')).forEach(function (n) { n.remove(); });
+    }
+
+    function makeClone(el) {
+      var c = el.cloneNode(true);
+      c.classList.add('evm-rv__clone');
+      c.setAttribute('aria-hidden', 'true');
+      c.removeAttribute('data-shopify-editor-block');
+      return c;
+    }
+
+    function updateDots() {
+      var real = (((index - perView) % total) + total) % total;
+      dots.forEach(function (d, i) { d.classList.toggle('is-active', i === real); });
+    }
+
+    function finish() {
+      if (!animating) return;
+      if (index >= total + perView) {
+        index -= total;
+        setPos(false);
+      } else if (index < perView) {
+        index += total;
+        setPos(false);
+      }
+      animating = false;
+    }
+
+    function go(next) {
+      if (animating) return;
+      animating = true;
+      index = next;
+      setPos(true);
+      updateDots();
+      setTimeout(finish, 560);
+    }
+
+    function stopAutoplay() {
+      clearInterval(autoplayTimer);
+      autoplayTimer = null;
+    }
+
+    function startAutoplay() {
+      stopAutoplay();
+      if (!autoplayOn || wrap.classList.contains('is-static')) return;
+      autoplayTimer = setInterval(function () { go(index + 1); }, speed);
+    }
+
+    function build() {
+      stopAutoplay();
+      clearClones();
+      perView = getPerView();
+
+      if (total <= perView) {
+        wrap.classList.add('is-static');
+        track.style.transition = 'none';
+        track.style.transform = 'none';
+        return;
+      }
+      wrap.classList.remove('is-static');
+
+      var i;
+      for (i = 0; i < perView; i++) {
+        track.appendChild(makeClone(originals[i]));
+      }
+      for (i = total - perView; i < total; i++) {
+        track.insertBefore(makeClone(originals[i]), originals[0]);
+      }
+
+      index = perView;
+      animating = false;
+      setPos(false);
+      updateDots();
+      startAutoplay();
+    }
+
+    track.addEventListener('transitionend', function (e) {
+      if (e.target === track) finish();
+    });
+
+    if (prevBtn) prevBtn.addEventListener('click', function () { go(index - 1); });
+    if (nextBtn) nextBtn.addEventListener('click', function () { go(index + 1); });
+    dots.forEach(function (d) {
+      d.addEventListener('click', function () {
+        go(perView + parseInt(this.getAttribute('data-evm-rv-dot'), 10));
+      });
+    });
+
+    /* Mouse drag */
+    var dragging = false;
+    var dragStartX = 0;
+    var dragDistance = 0;
+
+    viewport.addEventListener('mousedown', function (e) {
+      if (wrap.classList.contains('is-static')) return;
+      dragging = true;
+      dragStartX = e.pageX;
+      dragDistance = 0;
+      viewport.classList.add('is-dragging');
+    });
+    window.addEventListener('mousemove', function (e) {
+      if (dragging) dragDistance = e.pageX - dragStartX;
+    });
+    window.addEventListener('mouseup', function () {
+      if (!dragging) return;
+      dragging = false;
+      viewport.classList.remove('is-dragging');
+      if (dragDistance < -50) go(index + 1);
+      else if (dragDistance > 50) go(index - 1);
+    });
+
+    /* Touch swipe */
+    var touchStartX = 0;
+    viewport.addEventListener('touchstart', function (e) {
+      touchStartX = e.touches[0].clientX;
+    }, { passive: true });
+    viewport.addEventListener('touchend', function (e) {
+      if (wrap.classList.contains('is-static')) return;
+      var d = e.changedTouches[0].clientX - touchStartX;
+      if (d < -50) go(index + 1);
+      else if (d > 50) go(index - 1);
+    }, { passive: true });
+
+    /* Pause autoplay on hover */
+    root.addEventListener('mouseenter', stopAutoplay);
+    root.addEventListener('mouseleave', startAutoplay);
+
+    var resizeTimer = null;
+    window.addEventListener('resize', function () {
+      clearTimeout(resizeTimer);
+      resizeTimer = setTimeout(build, 150);
+    });
+
+    build();
+  })();
+</script>
 
 {% schema %}
 {
   "name": "EVM Testimonials",
+  "disabled_on": {
+  "groups": ["header", "footer"]
+},
   "tag": "section",
   "class": "section-evm-reviews",
   "settings": [
     { "type": "text", "id": "eyebrow", "label": "Eyebrow label", "default": "Customer Love" },
     { "type": "text", "id": "heading", "label": "Heading", "default": "What Our Customers Say" },
+    { "type": "header", "content": "Slider" },
+    {
+      "type": "select",
+      "id": "cards_per_view",
+      "label": "Reviews visible at once (desktop)",
+      "options": [
+        { "value": "1", "label": "1" },
+        { "value": "2", "label": "2" },
+        { "value": "3", "label": "3" }
+      ],
+      "default": "1"
+    },
+    { "type": "checkbox", "id": "autoplay", "label": "Auto scroll", "default": true },
+    { "type": "range", "id": "autoplay_speed", "label": "Auto scroll delay (seconds)", "min": 2, "max": 10, "step": 1, "default": 5 },
+    { "type": "checkbox", "id": "show_arrows", "label": "Show arrows", "default": true },
+    { "type": "checkbox", "id": "show_dots", "label": "Show dots", "default": true },
     { "type": "header", "content": "Colors" },
     { "type": "color", "id": "bg_color", "label": "Section background", "default": "#F4F3F1" },
     { "type": "color", "id": "card_bg_color", "label": "Card background", "default": "#FFFFFF" },
@@ -224,6 +532,13 @@
           "settings": {
             "name": "Rohan P.",
             "quote": "<p>Fast delivery and the fit is spot on. I have already ordered a second piece.</p>"
+          }
+        },
+        {
+          "type": "review",
+          "settings": {
+            "name": "Sana R.",
+            "quote": "<p>The fabric feels premium and the finish is clean. Easily one of my favourite pieces this season.</p>"
           }
         }
       ]
