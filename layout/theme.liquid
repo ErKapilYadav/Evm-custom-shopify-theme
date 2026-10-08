@@ -3,6 +3,22 @@
   <head>
     {% # Inlined CSS Variables %}
     {% render 'css-variables' %}
+    <style>
+  html,
+  body {
+    min-height: 100%;
+  }
+
+  body {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+  }
+
+  #MainContent {
+    flex: 1;
+  }
+</style>
 
     {% comment %}
       Font preloading:
@@ -27,10 +43,12 @@
   </head>
 
   <body>
-    {% sections 'header-group' %}
+  {% sections 'header-group' %}
 
+  <main id="MainContent">
     {{ content_for_layout }}
+  </main>
 
-    {% sections 'footer-group' %}
-  </body>
+  {% sections 'footer-group' %}
+</body>
 </html>

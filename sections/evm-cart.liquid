@@ -1,0 +1,231 @@
+{%- liquid
+  assign section_id = 'evm-cart-' | append: section.id
+-%}
+
+<style>
+  #{{ section_id }} {
+    padding: 50px 40px 70px;
+    max-width: 1100px;
+    margin: 0 auto;
+  }
+
+  #{{ section_id }} .evm-cart__heading {
+    font-family: var(--font-heading);
+    font-size: clamp(26px, 3.5vw, 38px);
+    font-weight: 700;
+    color: {{ section.settings.heading_color }};
+    margin: 0 0 32px;
+    text-align: center;
+
+  }
+
+  #{{ section_id }} .evm-cart__empty {
+    font-family: var(--font-body);
+    color: #555555;
+    text-align: center;
+  }
+
+  #{{ section_id }} .evm-cart__empty  p {
+    margin: 10px;
+    font-size: 14px;
+    width: 330px;
+    color:black;
+
+  }
+
+  #{{ section_id }} .evm-cart__empty a {
+    color: {{ section.settings.heading_color }};
+    font-family: var(--font-mono);
+    font-size: 13px;
+    letter-spacing: 0.03em;
+    display: inline-block;
+    margin-top: 16px;
+    padding: 12px 24px;
+    border-radius: 4px;
+    background: {{ section.settings.heading_color }};
+    color: #ffffff;
+    text-decoration: none;
+  }
+
+  #{{ section_id }} .evm-cart__line {
+    display: flex;
+    gap: 20px;
+    padding: 24px 0;
+    border-bottom: 1px solid #eee;
+    align-items: center;
+  }
+
+  #{{ section_id }} .evm-cart__line-image {
+    width: 90px;
+    height: 110px;
+    flex-shrink: 0;
+    border-radius: 4px;
+    overflow: hidden;
+    background: #f2f2f2;
+  }
+  #{{ section_id }} .evm-cart__line-image img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+
+  #{{ section_id }} .evm-cart__line-info {
+    flex: 1;
+    min-width: 0;
+  }
+
+  #{{ section_id }} .evm-cart__line-title {
+    font-family: var(--font-heading);
+    font-size: 16px;
+    font-weight: 600;
+    color: {{ section.settings.heading_color }};
+    margin: 0 0 6px;
+    text-decoration: none;
+    display: block;
+  }
+
+  #{{ section_id }} .evm-cart__line-variant {
+    font-family: var(--font-body);
+    font-size: 13px;
+    color: #777777;
+    margin: 0 0 10px;
+  }
+
+  #{{ section_id }} .evm-cart__qty-row {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+
+  #{{ section_id }} .evm-cart__qty {
+    width: 70px;
+    padding: 8px;
+    border: 1px solid #ccc;
+    border-radius: 4px;
+    font-family: var(--font-body);
+    font-size: 14px;
+  }
+
+  #{{ section_id }} .evm-cart__remove {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    letter-spacing: 0.03em;
+    color: #999999;
+    text-decoration: underline;
+    background: none;
+    border: none;
+    cursor: pointer;
+  }
+
+  #{{ section_id }} .evm-cart__line-price {
+    font-family: var(--font-mono);
+    font-size: 15px;
+    color: {{ section.settings.heading_color }};
+    white-space: nowrap;
+  }
+
+  #{{ section_id }} .evm-cart__footer {
+    margin-top: 32px;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 16px;
+  }
+
+  #{{ section_id }} .evm-cart__subtotal {
+    font-family: var(--font-heading);
+    font-size: 20px;
+    font-weight: 700;
+    color: {{ section.settings.heading_color }};
+  }
+
+  #{{ section_id }} .evm-cart__checkout {
+    font-family: var(--font-mono);
+    font-size: 14px;
+    letter-spacing: 0.04em;
+    background: {{ section.settings.heading_color }};
+    color: #ffffff;
+    border: none;
+    padding: 16px 40px;
+    border-radius: 4px;
+    cursor: pointer;
+  }
+  #{{ section_id }} .evm-cart__checkout:hover { opacity: 0.85; }
+
+  @media screen and (max-width: 749px) {
+    #{{ section_id }} { padding: 40px 20px 50px; }
+    #{{ section_id }} .evm-cart__footer { align-items: stretch; }
+    #{{ section_id }} .evm-cart__checkout { width: 100%; }
+  }
+</style>
+
+<div id="{{ section_id }}">
+  <h1 class="evm-cart__heading">Cart</h1>
+
+  {%- if cart.item_count == 0 -%}
+    <h2 class="evm-cart__empty">
+<b>Your Cart is Empty</b>
+<br>
+<p>Looks like you haven’t added anything yet. Start exploring and find something you love. </p>
+     <a href="/collections/all">Continue shopping</a>
+    </h2>
+    
+  {%- else -%}
+    {%- form 'cart', cart -%}
+      <div>
+        {%- for item in cart.items -%}
+          <div class="evm-cart__line">
+            <div class="evm-cart__line-image">
+              {%- if item.image != blank -%}
+                <img
+                  src="{{ item.image | image_url: width: 200 }}"
+                  width="{{ item.image.width }}"
+                  height="{{ item.image.height }}"
+                  alt="{{ item.image.alt | escape }}"
+                  loading="lazy"
+                >
+              {%- endif -%}
+            </div>
+
+            <div class="evm-cart__line-info">
+              <a href="{{ item.url }}" class="evm-cart__line-title">{{ item.product.title }}</a>
+              {%- if item.variant.title != 'Default Title' -%}
+                <p class="evm-cart__line-variant">{{ item.variant.title }}</p>
+              {%- endif -%}
+              <div class="evm-cart__qty-row">
+                <input
+                  type="number"
+                  class="evm-cart__qty"
+                  name="updates[{{ forloop.index0 }}]"
+                  value="{{ item.quantity }}"
+                  min="0"
+                  aria-label="Quantity"
+                >
+                <button type="submit" name="updates[{{ forloop.index0 }}]" value="0" class="evm-cart__remove">Remove</button>
+              </div>
+            </div>
+
+            <div class="evm-cart__line-price">{{ item.final_line_price | money }}</div>
+          </div>
+        {%- endfor -%}
+      </div>
+
+      <div class="evm-cart__footer">
+        <p class="evm-cart__subtotal">Subtotal: {{ cart.total_price | money }}</p>
+        <button type="submit" name="checkout" class="evm-cart__checkout">Checkout</button>
+      </div>
+    {%- endform -%}
+  {%- endif -%}
+</div>
+
+{% schema %}
+{
+  "name": "EVM Cart",
+  "tag": "section",
+  "class": "section-evm-cart",
+  "settings": [
+    { "type": "color", "id": "heading_color", "label": "Heading & text color", "default": "#111111" }
+  ]
+}
+{% endschema %}

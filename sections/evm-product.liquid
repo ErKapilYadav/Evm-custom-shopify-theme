@@ -1,0 +1,380 @@
+{%- liquid
+  assign section_id = 'evm-prod-' | append: section.id
+  assign current_variant = product.selected_or_first_available_variant
+-%}
+
+<style>
+  #{{ section_id }} {
+    padding: 50px 40px 70px;
+    max-width: 1300px;
+    margin: 0 auto;
+  }
+
+  #{{ section_id }} .evm-prod__layout {
+    display: flex;
+    gap: 50px;
+  }
+
+  #{{ section_id }} .evm-prod__gallery {
+    flex: 0 0 55%;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  #{{ section_id }} .evm-prod__main-image {
+    width: 100%;
+    aspect-ratio: 4 / 5;
+    overflow: hidden;
+    border-radius: 6px;
+    background: #f2f2f2;
+  }
+  #{{ section_id }} .evm-prod__main-image img,
+  #{{ section_id }} .evm-prod__main-image svg {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+
+  #{{ section_id }} .evm-prod__thumbs {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  #{{ section_id }} .evm-prod__thumb {
+    width: 70px;
+    height: 88px;
+    border-radius: 4px;
+    overflow: hidden;
+    cursor: pointer;
+    border: 2px solid transparent;
+  }
+  #{{ section_id }} .evm-prod__thumb.is-active { border-color: {{ section.settings.heading_color }}; }
+  #{{ section_id }} .evm-prod__thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+
+  #{{ section_id }} .evm-prod__info {
+    flex: 1;
+    min-width: 0;
+  }
+
+  #{{ section_id }} .evm-prod__title {
+    font-family: var(--font-heading);
+    font-size: clamp(24px, 3vw, 34px);
+    font-weight: 700;
+    color: {{ section.settings.heading_color }};
+    margin: 0 0 12px;
+  }
+
+  #{{ section_id }} .evm-prod__price {
+    font-family: var(--font-mono);
+    font-size: 18px;
+    color: {{ section.settings.heading_color }};
+    margin: 0 0 24px;
+  }
+  #{{ section_id }} .evm-prod__price s { opacity: 0.5; margin-right: 8px; }
+
+  #{{ section_id }} .evm-prod__desc {
+    font-family: var(--font-body);
+    font-size: 14px;
+    line-height: 1.7;
+    color: {{ section.settings.text_color }};
+    margin: 0 0 32px;
+  }
+
+  #{{ section_id }} .evm-prod__option {
+    margin-bottom: 20px;
+  }
+  #{{ section_id }} .evm-prod__option-label {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: {{ section.settings.heading_color }};
+    display: block;
+    margin-bottom: 10px;
+  }
+  #{{ section_id }} .evm-prod__option-values {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  #{{ section_id }} .evm-prod__option-value {
+    font-family: var(--font-body);
+    font-size: 13px;
+    padding: 9px 16px;
+    border: 1px solid #ccc;
+    border-radius: 4px;
+    cursor: pointer;
+    background: #fff;
+  }
+  #{{ section_id }} .evm-prod__option-value.is-selected {
+    border-color: {{ section.settings.heading_color }};
+    background: {{ section.settings.heading_color }};
+    color: #fff;
+  }
+
+  #{{ section_id }} .evm-prod__qty-row {
+    display: flex;
+    gap: 14px;
+    margin-bottom: 20px;
+  }
+  #{{ section_id }} .evm-prod__qty {
+    width: 70px;
+    padding: 10px;
+    border: 1px solid #ccc;
+    border-radius: 4px;
+    font-family: var(--font-body);
+    font-size: 14px;
+  }
+
+  #{{ section_id }} .evm-prod__add {
+    width: 100%;
+    font-family: var(--font-mono);
+    font-size: 14px;
+    letter-spacing: 0.04em;
+    background: {{ section.settings.heading_color }};
+    color: #ffffff;
+    border: none;
+    padding: 16px 32px;
+    border-radius: 4px;
+    cursor: pointer;
+  }
+  #{{ section_id }} .evm-prod__add:hover { opacity: 0.85; }
+  #{{ section_id }} .evm-prod__add:disabled { opacity: 0.4; cursor: not-allowed; }
+
+  @media screen and (max-width: 749px) {
+    #{{ section_id }} { padding: 30px 20px 50px; }
+    #{{ section_id }} .evm-prod__layout { flex-direction: column; gap: 28px; }
+    #{{ section_id }} .evm-prod__gallery { flex: none; }
+  }
+</style>
+
+<div id="{{ section_id }}">
+  <div class="evm-prod__layout">
+
+    <div class="evm-prod__gallery">
+      <div class="evm-prod__main-image" data-evm-main-image>
+        {%- if product.featured_image != blank -%}
+          <img
+            src="{{ product.featured_image | image_url: width: 1000 }}"
+            width="{{ product.featured_image.width }}"
+            height="{{ product.featured_image.height }}"
+            alt="{{ product.featured_image.alt | escape }}"
+            id="{{ section_id }}-main-img"
+          >
+        {%- else -%}
+          {{- 'product-1' | placeholder_svg_tag -}}
+        {%- endif -%}
+      </div>
+
+      {%- if product.images.size > 1 -%}
+        <div class="evm-prod__thumbs">
+          {%- for image in product.images -%}
+            <div class="evm-prod__thumb{% if forloop.first %} is-active{% endif %}" data-evm-thumb data-full="{{ image | image_url: width: 1000 }}">
+              <img src="{{ image | image_url: width: 150 }}" width="{{ image.width }}" height="{{ image.height }}" alt="{{ image.alt | escape }}" loading="lazy">
+            </div>
+          {%- endfor -%}
+        </div>
+      {%- endif -%}
+    </div>
+
+    <div class="evm-prod__info">
+      <h1 class="evm-prod__title">{{ product.title }}</h1>
+
+      <p class="evm-prod__price" id="{{ section_id }}-price">
+        {%- if current_variant.compare_at_price > current_variant.price -%}
+          <s>{{ current_variant.compare_at_price | money }}</s>{{ current_variant.price | money }}
+        {%- else -%}
+          {{ current_variant.price | money }}
+        {%- endif -%}
+      </p>
+
+      {%- if product.description != blank -%}
+        <div class="evm-prod__desc">{{ product.description }}</div>
+      {%- endif -%}
+
+     {%- assign form_id = section_id | append: '-form' -%}
+{%- form 'product', product, id: form_id, class: 'evm-prod__form' -%}
+
+  <input
+    type="hidden"
+    name="id"
+    value="{{ current_variant.id }}"
+    id="{{ section_id }}-variant-id"
+  >
+
+  {%- for opt in product.options_with_values -%}
+    <div class="evm-prod__option">
+
+      <span class="evm-prod__option-label">
+        {{ opt.name }}
+      </span>
+
+      <div class="evm-prod__option-values">
+
+        {%- for value in opt.values -%}
+          <span
+            class="evm-prod__option-value{% if value == opt.selected_value %} is-selected{% endif %}"
+            data-evm-option-index="{{ forloop.parentloop.index0 }}"
+            data-evm-option-value="{{ value | escape }}"
+            role="button"
+            tabindex="0"
+          >
+            {{ value }}
+          </span>
+        {%- endfor -%}
+
+      </div>
+    </div>
+  {%- endfor -%}
+
+  <div class="evm-prod__qty-row">
+    <input
+      type="number"
+      name="quantity"
+      value="1"
+      min="1"
+      class="evm-prod__qty"
+      aria-label="Quantity"
+    >
+  </div>
+
+  <button
+    type="submit"
+    name="add"
+    class="evm-prod__add"
+    id="{{ section_id }}-add"
+    {% unless current_variant.available %}disabled{% endunless %}
+  >
+    {% if current_variant.available %}
+      Add to Cart
+    {% else %}
+      Sold Out
+    {% endif %}
+  </button>
+
+{%- endform -%}
+    </div>
+
+  </div>
+</div>
+
+<script>
+  (function () {
+    var root = document.getElementById('{{ section_id }}');
+    if (!root) return;
+
+    var variants = [
+      {%- for variant in product.variants -%}
+        {
+          id: {{ variant.id }},
+          options: {{ variant.options | json }},
+          available: {{ variant.available | json }},
+          price: {{ variant.price | money | json }},
+          comparePrice: {{ variant.compare_at_price | money | json }},
+          hasCompare: {% if variant.compare_at_price > variant.price %}true{% else %}false{% endif %},
+          image: {% if variant.featured_image %}{{ variant.featured_image | image_url: width: 1000 | json }}{% else %}null{% endif %}
+        }{% unless forloop.last %},{% endunless %}
+      {%- endfor -%}
+    ];
+
+    var selected = {};
+
+    {%- for opt in product.options_with_values -%}
+      selected[{{ forloop.index0 }}] = {{ opt.selected_value | json }};
+    {%- endfor -%}
+
+    var variantInput = document.getElementById('{{ section_id }}-variant-id');
+    var priceEl = document.getElementById('{{ section_id }}-price');
+    var addBtn = document.getElementById('{{ section_id }}-add');
+    var mainImg = document.getElementById('{{ section_id }}-main-img');
+
+    function findVariant() {
+      return variants.find(function (variant) {
+        return variant.options.every(function (optionValue, index) {
+          return optionValue === selected[index];
+        });
+      });
+    }
+
+    function updateUI() {
+      var match = findVariant();
+
+      if (!match) {
+        addBtn.disabled = true;
+        addBtn.textContent = 'Unavailable';
+        return;
+      }
+
+      variantInput.value = match.id;
+
+      if (match.hasCompare) {
+        priceEl.innerHTML =
+          '<s>' + match.comparePrice + '</s>' + match.price;
+      } else {
+        priceEl.innerHTML = match.price;
+      }
+
+      if (match.available) {
+        addBtn.disabled = false;
+        addBtn.textContent = 'Add to Cart';
+      } else {
+        addBtn.disabled = true;
+        addBtn.textContent = 'Sold Out';
+      }
+
+      if (match.image && mainImg) {
+        mainImg.src = match.image;
+      }
+    }
+
+    root.querySelectorAll('[data-evm-option-index]').forEach(function (option) {
+      option.addEventListener('click', function () {
+        var index = this.getAttribute('data-evm-option-index');
+        var value = this.getAttribute('data-evm-option-value');
+
+        selected[index] = value;
+
+        root
+          .querySelectorAll('[data-evm-option-index="' + index + '"]')
+          .forEach(function (item) {
+            item.classList.toggle('is-selected', item === option);
+          });
+
+        updateUI();
+      });
+    });
+
+    root.querySelectorAll('[data-evm-thumb]').forEach(function (thumb) {
+      thumb.addEventListener('click', function () {
+        if (mainImg) {
+          mainImg.src = this.getAttribute('data-full');
+        }
+
+        root.querySelectorAll('[data-evm-thumb]').forEach(function (item) {
+          item.classList.remove('is-active');
+        });
+
+        this.classList.add('is-active');
+      });
+    });
+
+    updateUI();
+  })();
+</script>
+
+{% schema %}
+{
+  "name": "EVM Product",
+  "tag": "section",
+  "class": "section-evm-product",
+  "disabled_on": {
+    "groups": ["header", "footer"]
+  },
+  "settings": [
+    { "type": "color", "id": "heading_color", "label": "Heading & price color", "default": "#111111" },
+    { "type": "color", "id": "text_color", "label": "Description color", "default": "#555555" }
+  ]
+}
+{% endschema %}

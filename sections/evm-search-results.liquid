@@ -1,0 +1,207 @@
+{%- liquid
+  assign section_id = 'evm-search-' | append: section.id
+-%}
+
+<style>
+  #{{ section_id }} {
+    padding: 50px 40px 70px;
+    max-width: 1400px;
+    margin: 0 auto;
+  }
+
+  #{{ section_id }} .evm-search__heading {
+    font-family: var(--font-heading);
+    font-size: clamp(26px, 3.5vw, 38px);
+    font-weight: 700;
+    color: {{ section.settings.heading_color }};
+    margin: 0 0 24px;
+  }
+
+  #{{ section_id }} .evm-search__form {
+    display: flex;
+    gap: 10px;
+    max-width: 520px;
+    margin-bottom: 40px;
+  }
+
+  #{{ section_id }} .evm-search__input {
+    flex: 1;
+    padding: 14px 16px;
+    border: 1px solid #ccc;
+    border-radius: 4px;
+    font-family: var(--font-body);
+    font-size: 14px;
+    color: {{ section.settings.heading_color }};
+    width: 500px;
+  }
+  #{{ section_id }} .evm-search__input:focus {
+    outline: none;
+    border-color: {{ section.settings.heading_color }};
+  }
+
+  #{{ section_id }} .evm-search__submit {
+    font-family: var(--font-mono);
+    font-size: 13px;
+    letter-spacing: 0.03em;
+    background: {{ section.settings.heading_color }};
+    color: #ffffff;
+    border: none;
+    padding: 14px 28px;
+    border-radius: 4px;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  #{{ section_id }} .evm-search__submit:hover { opacity: 0.85; }
+
+  #{{ section_id }} .evm-search__count {
+    font-family: var(--font-body);
+    font-size: 14px;
+    color: #666666;
+    margin: 0 0 28px;
+  }
+
+  #{{ section_id }} .evm-search__grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 24px;
+  }
+
+  #{{ section_id }} .evm-search__card {
+    text-decoration: none;
+    color: inherit;
+    display: block;
+  }
+
+  #{{ section_id }} .evm-search__image-wrap {
+    width: 100%;
+    aspect-ratio: 3 / 4;
+    overflow: hidden;
+    background: #f2f2f2;
+    border-radius: 4px;
+    margin-bottom: 12px;
+  }
+  #{{ section_id }} .evm-search__image-wrap img,
+  #{{ section_id }} .evm-search__image-wrap svg {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+
+  #{{ section_id }} .evm-search__name {
+    font-family: var(--font-body);
+    font-size: 15px;
+    margin: 0 0 6px;
+    color: {{ section.settings.heading_color }};
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  #{{ section_id }} .evm-search__price {
+    font-family: var(--font-mono);
+    font-size: 14px;
+    color: {{ section.settings.heading_color }};
+  }
+
+  #{{ section_id }} .evm-search__page-result {
+    padding: 18px 0;
+    border-bottom: 1px solid #eee;
+  }
+  #{{ section_id }} .evm-search__page-result a {
+    font-family: var(--font-heading);
+    font-size: 17px;
+    font-weight: 600;
+    color: {{ section.settings.heading_color }};
+    text-decoration: none;
+  }
+  #{{ section_id }} .evm-search__page-result p {
+    font-family: var(--font-body);
+    font-size: 14px;
+    color: #666666;
+    margin: 6px 0 0;
+  }
+
+  #{{ section_id }} .evm-search__empty {
+    font-family: var(--font-body);
+    font-size: 15px;
+    color: #666666;
+  }
+
+  @media screen and (max-width: 989px) {
+    #{{ section_id }} .evm-search__grid { grid-template-columns: repeat(2, 1fr); }
+  }
+  @media screen and (max-width: 749px) {
+    #{{ section_id }} { padding: 40px 20px 50px; }
+    #{{ section_id }} .evm-search__form { flex-direction: column; max-width: none; }
+  }
+</style>
+
+<div id="{{ section_id }}">
+  <h1 class="evm-search__heading">{{ 'search.title' | t }}</h1>
+
+  <form action="{{ routes.search_url }}" method="get" role="search" class="evm-search__form">
+    <input
+      type="search"
+      name="q"
+      class="evm-search__input"
+      value="{{ search.terms | escape }}"
+      placeholder="Search products, pages, or articles"
+    >
+    <input type="hidden" name="type" value="product,page,article">
+    <button type="submit" class="evm-search__submit">Search</button>
+  </form>
+
+  {%- if search.performed -%}
+    {%- if search.results_count > 0 -%}
+      <p class="evm-search__count">{{ search.results_count }} result{% if search.results_count != 1 %}s{% endif %} for "{{ search.terms }}"</p>
+
+      <div class="evm-search__grid">
+        {%- for item in search.results -%}
+          {%- if item.object_type == 'product' -%}
+            <a href="{{ item.url }}" class="evm-search__card">
+              <div class="evm-search__image-wrap">
+                {%- if item.featured_image != blank -%}
+                  <img
+                    src="{{ item.featured_image | image_url: width: 600 }}"
+                    width="{{ item.featured_image.width }}"
+                    height="{{ item.featured_image.height }}"
+                    alt="{{ item.featured_image.alt | escape }}"
+                    loading="lazy"
+                  >
+                {%- else -%}
+                  {{- 'product-1' | placeholder_svg_tag -}}
+                {%- endif -%}
+              </div>
+              <p class="evm-search__name">{{ item.title }}</p>
+              <p class="evm-search__price">{{ item.price | money }}</p>
+            </a>
+          {%- else -%}
+            <div class="evm-search__page-result">
+              <a href="{{ item.url }}">{{ item.title }}</a>
+              <p>{{ item.content | strip_html | truncate: 120 }}</p>
+            </div>
+          {%- endif -%}
+        {%- endfor -%}
+      </div>
+
+      {%- if paginate.pages > 1 -%}
+        {%- paginate search.results by 24 -%}{%- endpaginate -%}
+      {%- endif -%}
+
+    {%- else -%}
+      <p class="evm-search__empty">No results found for "{{ search.terms }}". Try a different search.</p>
+    {%- endif -%}
+  {%- endif -%}
+</div>
+
+{% schema %}
+{
+  "name": "EVM Search Results",
+  "tag": "section",
+  "class": "section-evm-search",
+  "settings": [
+    { "type": "color", "id": "heading_color", "label": "Heading & text color", "default": "#111111" }
+  ]
+}
+{% endschema %}
